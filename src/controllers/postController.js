@@ -27,7 +27,7 @@ export const updatePost = async (req,res) => {
             return res.status(400).json({message:'Content is required to update'});
         }
 
-        const existingPost = await Post.findByID(id);
+        const existingPost = await Post.findById(id);
         if (!existingPost) {
             return res.status(404).json({message: 'Post not found'});
         }

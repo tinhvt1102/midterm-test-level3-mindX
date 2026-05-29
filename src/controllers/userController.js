@@ -18,9 +18,9 @@ export const registerUser = async (req, res) => {
             }
 
             const salt = bcrypt.genSaltSync(saltRounds);
-            const hashedPassword = bcrypt.hashSync(password, salt);
+            const hashedPassword = bcrypt.hashSync(password, saltRounds);
 
-            const newUser = new User({ userName, email, password: hashedPassword, salt});
+            const newUser = new User({ userName, email, password: hashedPassword, salt:"managed_by_bcrypt"});
             await newUser.save();
 
             res.status(201).json({
@@ -43,8 +43,8 @@ export const loginUser = async (req, res) => {
             return res.status(401).json({message:'Invalid email or password'});
         }
 
-        const hashingPasswordLogin = bcrypt.hashSync(password, currentUser.salt);
-        if(hashingPasswordLogin !== currentUser.password){
+        const hashingPasswordLogin = bcrypt.compareSync(password, currentUser.password);
+        if(!hashingPasswordLogin){
             return res.status(401).json({message:'Invalid email or password'});
         }
         const randomString = crypto.randomBytes(16).toString('hex');
